@@ -93,12 +93,16 @@ try
     //     public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
     // }
 }
-catch (Exception ex) when (!ex.GetType().Name.Equals("HostAbortedException", StringComparison.Ordinal))
+catch (Exception ex)
+when (!ex.GetType().Name.Equals("HostAbortedException", StringComparison.Ordinal))
 {
-    Log.Fatal(ex, "Unhandled exception");
+    Log.Fatal(ex, "Unhandled exception"); throw;
 }
 finally
 {
     Log.Information("Shutting down DotnetApiStarter API");
     Log.CloseAndFlush();
 }
+
+// # This exposes the generated Program class so WebApplicationFactory can initialize your actual API application.
+public partial class Program { }
