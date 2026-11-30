@@ -54,6 +54,31 @@ public abstract class IntegrationTestBase : IAsyncLifetime
         return user.Id;
     }
 
+    protected async Task SeedProductsAsync(int createdById, int count)
+    {
+        using var scope = Factory.Services.CreateScope();
+
+        var dbContext = scope.ServiceProvider
+            .GetRequiredService<AppDbContext>();
+
+        for (var i = 1; i <= count; i++)
+        {
+            dbContext.Product.Add(new Product
+            {
+                Sku = $"TEST-{i:D3}",
+                BarCode = $"123456789{i:D4}",
+                Name = $"Test Product {i}",
+                Description = $"Integration test product {i}",
+                UnitPrice = 100m + i,
+                ReorderLevel = 10,
+                CreatedById = createdById,
+                IsActive = true
+            });
+        }
+
+        await dbContext.SaveChangesAsync();
+    }
+
     protected async Task ExecuteDbContextAsync(Func<AppDbContext, Task> action)
     {
         using var scope = Factory.Services.CreateScope();
