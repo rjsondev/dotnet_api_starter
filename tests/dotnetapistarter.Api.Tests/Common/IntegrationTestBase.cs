@@ -1,4 +1,5 @@
-﻿using DotnetApiStarter.Domain.Entities;
+﻿using DotnetApiStarter.Application.Common.Interfaces;
+using DotnetApiStarter.Domain.Entities;
 using DotnetApiStarter.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,12 +38,13 @@ public abstract class IntegrationTestBase : IAsyncLifetime
         using var scope = Factory.Services.CreateScope();
 
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
 
         var user = new User
         {
             Username = "testuser",
             Email = "testemail@email.com",
-            PasswordHash = "$2a$11$oNOta68Ityz6OeBIZe5Mves7POugPs5PLq36YE1/TBv1cTbCPEWoG",
+            PasswordHash = passwordHasher.HashPassword("TestPassword123!"),
             CreatedAt = DateTime.UtcNow,
             IsActive = true
         };
