@@ -2,6 +2,7 @@
 using DotnetApiStarter.Domain.Entities;
 using DotnetApiStarter.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace dotnetapistarter.Api.Tests.Common;
@@ -79,6 +80,22 @@ public abstract class IntegrationTestBase : IAsyncLifetime
         }
 
         await dbContext.SaveChangesAsync();
+    }
+
+    protected async Task SeedRegularRoleAsync()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        if (!await dbContext.Role.AnyAsync(r => r.Name == "Regular"))
+        {
+            dbContext.Role.Add(new Role
+            {
+                Name = "Regular"
+            });
+
+            await dbContext.SaveChangesAsync();
+        }
     }
 
     protected async Task ExecuteDbContextAsync(Func<AppDbContext, Task> action)
