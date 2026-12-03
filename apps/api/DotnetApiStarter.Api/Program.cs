@@ -6,12 +6,9 @@ using DotnetApiStarter.Infrastructure;
 using Microsoft.AspNetCore.RateLimiting;
 using Serilog;
 
-Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
 
 try
 {
-    Log.Information("Starting DotnetApiStarter API");
-
     var builder = WebApplication.CreateBuilder(args);
 
     // Add services to the container.
@@ -41,6 +38,8 @@ try
     // # Register rate limiting policies
     builder.Services.AddRateLimiter(options =>
     {
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
         options.AddFixedWindowLimiter("LoginPolicy", limiter =>
         {
             limiter.PermitLimit = 5;

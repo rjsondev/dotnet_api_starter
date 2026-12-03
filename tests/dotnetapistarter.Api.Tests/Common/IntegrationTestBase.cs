@@ -98,6 +98,23 @@ public abstract class IntegrationTestBase : IAsyncLifetime
         }
     }
 
+    protected async Task SeedRoleAsync(string roleName)
+    {
+        using var scope = Factory.Services.CreateScope();
+
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        if (!await dbContext.Role.AnyAsync(r => r.Name == roleName))
+        {
+            dbContext.Role.Add(new Role
+            {
+                Name = roleName
+            });
+
+            await dbContext.SaveChangesAsync();
+        }
+    }
+
     protected async Task ExecuteDbContextAsync(Func<AppDbContext, Task> action)
     {
         using var scope = Factory.Services.CreateScope();
