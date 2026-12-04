@@ -1,0 +1,30 @@
+﻿using dotnetapistarter.Api.Tests.Common;
+using System.Net;
+using System.Net.Http.Json;
+
+namespace dotnetapistarter.Api.Tests.Features.Authentication;
+
+public class RateLimitingTests : IntegrationTestBase
+{
+    [Fact]
+    public async Task Login_WhenLimitExceeded_ReturnsTooManyRequests()
+    {
+        // Arrange
+        var request = new
+        {
+            username = "unknownuser",
+            password = "WrongPassword123!"
+        };
+
+        HttpResponseMessage response = null!;
+
+        // Act
+        for (var i = 0; i < 6; i++)
+        {
+            response = await Client.PostAsJsonAsync("/api/auth/login", request);
+        }
+
+        // Assert
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+    }
+}

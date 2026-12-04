@@ -79,9 +79,19 @@ public sealed class RedisCacheService(IDistributedCache distributedCache
 
             return true;
         }
+        catch (OperationCanceledException)
+        when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (RedisException ex)
         {
             logger.LogWarning(ex, "Redis is unavailable.");
+            return false;
+        }
+        catch (TimeoutException ex)
+        {
+            logger.LogWarning(ex, "Redis ping timed out.");
             return false;
         }
     }
