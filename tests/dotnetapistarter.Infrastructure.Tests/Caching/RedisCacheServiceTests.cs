@@ -235,6 +235,77 @@ public class RedisCacheServiceTests
         Assert.False(result);
     }
 
+    [Fact]
+    public async Task GetAsync_WhenRedisTimeoutOccurs_ReturnsUnavailable()
+    {
+        // Arrange
+        const string key = "products:all";
+
+        _distributedCache
+            .Setup(x => x.GetAsync(key, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new RedisTimeoutException("Redis timeout", CommandStatus.Unknown));
+
+        // Act
+        var result = await _sut.GetAsync<string>(key);
+
+        // Assert
+        Assert.False(result.IsAvailable);
+        Assert.Null(result.Value);
+    }
+
+    [Fact]
+    public async Task SetAsync_WhenRedisConnectionFails_ReturnsFalse()
+    {
+        // Arrange
+        const string key = "products:all";
+
+        _distributedCache
+            .Setup(x => x.SetAsync(
+                key,
+                It.IsAny<byte[]>(),
+                It.IsAny<DistributedCacheEntryOptions>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new RedisConnectionException(ConnectionFailureType.UnableToConnect, "Redis unavailable"));
+
+        // Act
+        var result = await _sut.SetAsync(key, "test", TimeSpan.FromMinutes(5));
+
+        // Assert
+        Assert.False(result);
+    }
+
+    [Fact]
+    public async Task RemoveAsync_WhenRedisTimeoutOccurs_ReturnsFalse()
+    {
+        // Arrange
+        const string key = "products:all";
+
+        _distributedCache
+            .Setup(x => x.RemoveAsync(key, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new RedisTimeoutException("Redis timeout", CommandStatus.Unknown));
+
+        // Act
+        var result = await _sut.RemoveAsync(key);
+
+        // Assert
+        Assert.False(result);
+    }
+
+    [Fact]
+    public async Task IsAvailableAsync_WhenRedisTimeoutOccurs_ReturnsFalse()
+    {
+        // Arrange
+        _database
+            .Setup(x => x.PingAsync(It.IsAny<CommandFlags>()))
+            .ThrowsAsync(new RedisTimeoutException("Redis timeout", CommandStatus.Unknown));
+
+        // Act
+        var result = await _sut.IsAvailableAsync();
+
+        // Assert
+        Assert.False(result);
+    }
+
     private sealed class TestProduct
     {
         public int Id { get; set; }
