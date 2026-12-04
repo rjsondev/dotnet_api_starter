@@ -23,7 +23,13 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .IsUnique();
 
         builder.Property(p => p.BarCode)
-            .HasColumnType("nvarchar(MAX)")
+            /* 
+             * # SQLite does not support nvarchar(MAX)
+             * EF Core will choose the appropriate column type for the configured database provider.
+             * SQLite will use in Unit Test
+            */
+
+            //.HasColumnType("nvarchar(MAX)")
             .IsRequired(false);
 
         // 4. Content Properties
