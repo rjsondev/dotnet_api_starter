@@ -250,3 +250,75 @@ The current workspace demonstrates a healthy, minimal clean-architecture backend
 - explicit response/result envelopes and global exception mapping
 
 Use these patterns as the baseline for all future backend work in this repository.
+
+## 10. Recent Additions
+
+The following guidance describes architecture that has been added after the preceding sections:
+
+### 10.1 Authentication and Authorization
+
+- Authentication is implemented with JWT bearer tokens configured through `JwtOptions`.
+- `AuthenticationExtensions.AddJwtAuthentication(...)` validates JWT issuer, audience, signing key, lifetime, and role/name claims.
+- The application owns authentication abstractions such as `IJwtTokenService` and `IPasswordHasher`; Infrastructure provides JWT and BCrypt implementations.
+- Authentication feature slices use `LoginCommand` and `RegisterCommand` under `Features/Authentication/Commands`.
+- User, Role, and UserRole domain entities represent many-to-many role membership.
+- Register handlers assign the `Regular` role and should preserve the existing conflict behavior for duplicate usernames and email addresses.
+- Login handlers load role membership, validate the active user and password, and generate the JWT role claims.
+- Authorization policies are centralized in `AuthenticationExtensions`:
+  - `AuthenticatedUser`
+  - `AdminOnly`
+  - `RegularOnly`
+  - `InventoryAccess`
+  - `SalesAccess`
+  - `RegularSales`
+- Protect endpoints explicitly with `.RequireAuthorization(...)` or `.RequireRateLimiting(...)` only where required.
+- Auth endpoints should remain thin: validate through MediatR, map application results through `ResponseResult<T>`, and let the global exception handler map failures.
+
+### 10.2 Redis Caching
+
+- Redis is an optional cache integration behind `ICacheService` in Application.
+- Infrastructure registers Redis through `AddStackExchangeRedisCache`, `IConnectionMultiplexer`, and `RedisCacheService`.
+- Application cache operations are available through `CacheServiceExtension` helpers:
+  - `GetFromCacheAsync`
+  - `WriteToCacheAsync`
+  - `RemoveFromCacheAsync`
+- Cache failures are non-fatal. Handlers continue to use the database and report cache availability through cache status fields such as `Working` or `Unavailable`.
+- Cache operations should use the existing cache key conventions and invalidate read caches after mutations.
+- Redis-specific types and JSON serialization details belong in Infrastructure, not Application or Domain.
+
+### 10.3 Logging and Observability
+
+- Serilog is the configured logging provider and request logger.
+- Serilog reads configuration and services, enriches logs from log context, writes console and rolling file logs, and captures startup/shutdown failures.
+- Application handlers and Infrastructure services should use injected `ILogger<T>` instances for operational events and failures.
+- Structured log properties should use named message templates, such as `{ProductId}` or `{Username}`, rather than interpolated log messages.
+
+### 10.4 Additional Product and Persistence Patterns
+
+- Paged product queries use `GetProductsPagedQuery` and should preserve the 100-item maximum page-size convention.
+- Product read queries should use `AsNoTracking()`.
+- Product mutations should invalidate the `products:all` cache entry after persistence succeeds.
+- Category is represented as a domain entity and is mapped by a dedicated EF Core configuration.
+- User authentication entities use dedicated Fluent API configurations and migrations in Infrastructure.
+- EF Core schema changes must include migrations and leave the model snapshot updated.
+
+### 10.5 HTTP Pipeline and Security Conventions
+
+- The API pipeline now includes HTTPS redirection, Serilog request logging, centralized exception handling, authentication, authorization, and rate limiting.
+- Fixed-window rate limiting policies should be registered in `Program.cs` and applied to endpoints with `.RequireRateLimiting(...)`.
+- The login endpoint applies the `LoginPolicy` policy.
+- Integration tests should override external infrastructure rather than connect to production services:
+  - replace SQL Server with SQLite in-memory
+  - replace Redis and distributed-cache services with `FakeCacheService`
+  - override JWT settings through test configuration
+
+### 10.6 Testing Conventions
+
+The solution contains separate test projects for API, Application, Domain, and Infrastructure:
+
+- tests use xUnit and include the test framework as a project reference
+- Application tests use xUnit, Moq, and EF Core InMemory for isolated handler and validator tests
+- API tests use `WebApplicationFactory<Program>`, TestHost, SQLite, fake cache services, and integration test base classes
+- Infrastructure tests isolate SQLite/AppDbContext, Redis abstractions, JWT, and BCrypt behavior
+- Test doubles should mock application abstractions rather than infrastructure implementation details when testing Application handlers
+- Integration tests should seed roles and users through scoped `AppDbContext` instances, generate tokens through `IJwtTokenService`, and verify HTTP status codes and authorization behavior
