@@ -17,6 +17,7 @@ Follow these instructions for implementation work in this repository.
 - Persistence: EF Core with SQL Server
 - Cache: Redis through `StackExchange.Redis`
 - Authentication: JWT Bearer and BCrypt
+- API versioning: `Asp.Versioning.Http` with URL-segment versioning
 - Testing: xUnit, Moq, EF Core InMemory, SQLite, and `WebApplicationFactory<Program>`
 
 ## Architecture
@@ -36,6 +37,7 @@ Follow these instructions for implementation work in this repository.
 | `apps/api/DotnetApiStarter.Api/` | Minimal API endpoints, middleware, DI composition, HTTP responses |
 | `apps/api/DotnetApiStarter.Api/Features/` | Feature endpoint groups |
 | `apps/api/DotnetApiStarter.Api/Extensions/AuthenticationExtensions.cs` | JWT authentication and authorization policies |
+| `apps/api/DotnetApiStarter.Api/Extensions/ApiVersioningExtensions.cs` | API versioning configuration and versioned route groups |
 | `apps/api/DotnetApiStarter.Api/Middleware/GlobalExceptionHandler.cs` | Central exception-to-HTTP mapping |
 | `core/DotnetApiStarter.Application/` | MediatR requests, handlers, validators, abstractions |
 | `core/DotnetApiStarter.Application/Features/` | Authentication and product feature slices |
@@ -71,6 +73,10 @@ Follow these instructions for implementation work in this repository.
 - Wrap API success and failure payloads with `ResponseResult<T>`.
 - Keep exception mapping in `GlobalExceptionHandler`.
 - Map HTTP features through static route extensions such as `MapAuthEndpoints(...)` and `MapProductEndpoints(...)`.
+- Configure API versioning in `ApiVersioningExtensions` through `AddApiVersioningConfiguration(...)`.
+- Use API version `1.0` as the default, report supported versions, and read the version from the URL segment.
+- Register API versioning in `Program.cs` through `builder.Services.AddApiVersioningConfiguration()`.
+- Map versioned feature routes through `app.MapApiV1(...)` and mount feature endpoint groups below `/api/v{version:apiVersion}`.
 - Use existing authorization policies:
   `AuthenticatedUser`, `AdminOnly`, `RegularOnly`, `InventoryAccess`, `SalesAccess`, and `RegularSales`.
 - Use `ICacheService` for caching behind Redis.
@@ -112,6 +118,8 @@ Follow these instructions for implementation work in this repository.
 
 - Add new endpoint groups under `apps/api/DotnetApiStarter.Api/Features/<Feature>/`.
 - Register feature route mapping in `Program.cs`.
+- Use `/api/v{version:apiVersion}/<feature>` URL-segment routes for public endpoints.
+- Use `/api/v1/auth/...` and `/api/v1/product/...` for v1 route examples.
 - Use route groups with `.WithTags(...)`.
 - Use:
   - `POST` for creation or state-changing commands
@@ -138,6 +146,7 @@ Follow these instructions for implementation work in this repository.
 - Use EF Core InMemory for isolated Application handler tests.
 - Use SQLite in integration tests through `CustomWebApplicationFactory`.
 - Replace SQL Server, Redis, and distributed-cache registrations in test host configuration.
+- Include the deployed API version segment in integration test base URLs, such as `/api/v1/auth/` or `/api/v1/product/`.
 - Use `FakeCacheService` for API tests.
 - Seed test users and roles through scoped `AppDbContext` instances.
 - Generate test JWTs through `IJwtTokenService`.
@@ -153,6 +162,7 @@ Follow these instructions for implementation work in this repository.
 - Update `IApplicationDbContext` only when a new aggregate/set is intentionally exposed to Application.
 - Keep Redis and JWT implementation details in Infrastructure.
 - Keep authentication policies in `AuthenticationExtensions`.
+- Keep API versioning configuration in `ApiVersioningExtensions`.
 - Keep cache keys and invalidation behavior consistent across reads and mutations.
 - Do not expose passwords or password hashes in API responses.
 - Do not log tokens, passwords, signing keys, or connection strings.
