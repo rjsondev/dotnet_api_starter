@@ -6,6 +6,8 @@ namespace dotnetapistarter.Api.Tests.Features.Products;
 
 public class GetProductsTests : IntegrationTestBase
 {
+    private string _baseUrl = "/api/v1/product/";
+
     [Fact]
     public async Task GetProducts_WithExistingProducts_ReturnsProducts()
     {
@@ -15,7 +17,7 @@ public class GetProductsTests : IntegrationTestBase
         await SeedProductsAsync(createdById, 3);
 
         // Act
-        var response = await Client.GetAsync("/api/product/");
+        var response = await Client.GetAsync(_baseUrl);
 
         var responseBody = await response.Content.ReadAsStringAsync();
 
@@ -42,7 +44,7 @@ public class GetProductsTests : IntegrationTestBase
     public async Task GetProducts_WithNoProducts_ReturnsEmptyCollection()
     {
         // Act
-        var response = await Client.GetAsync("/api/product/");
+        var response = await Client.GetAsync(_baseUrl);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -65,7 +67,7 @@ public class GetProductsTests : IntegrationTestBase
         await SeedProductsAsync(createdById, 5);
 
         // Act
-        var response = await Client.GetAsync("/api/product/paged?pageNumber=1&pageSize=2");
+        var response = await Client.GetAsync($"{_baseUrl}paged?pageNumber=1&pageSize=2");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

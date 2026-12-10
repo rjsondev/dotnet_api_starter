@@ -27,6 +27,9 @@ try
     // # Register commands and queries with MediatR
     builder.Services.AddApplication();
 
+    // # Register API versioning
+    builder.Services.AddApiVersioningConfiguration();
+
     // # Register the global exception handler and problem details middleware
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
     builder.Services.AddProblemDetails();
@@ -62,8 +65,11 @@ try
     app.UseAuthentication();
     app.UseAuthorization();
     app.UseRateLimiter();
-    app.MapAuthEndpoints();
-    app.MapProductEndpoints();
+
+    var v1 = app.MapApiV1();
+    v1.MapProductEndpoints();
+    v1.MapAuthEndpoints();
+
     app.Run();
 }
 catch (Exception ex)

@@ -8,6 +8,8 @@ namespace dotnetapistarter.Api.Tests.Features.Products;
 
 public class DeleteProductTests : IntegrationTestBase
 {
+    private string _baseUrl = "/api/v1/product/";
+
     [Fact]
     public async Task DeleteProduct_WithExistingId_ReturnsOkAndDeletesProduct()
     {
@@ -23,7 +25,7 @@ public class DeleteProductTests : IntegrationTestBase
             productId = product.Id;
         }
 
-        var response = await Client.DeleteAsync($"/api/product/{productId}");
+        var response = await Client.DeleteAsync($"{_baseUrl}{productId}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -38,7 +40,7 @@ public class DeleteProductTests : IntegrationTestBase
     [Fact]
     public async Task DeleteProduct_WithNonExistingId_ReturnsNotFound()
     {
-        var response = await Client.DeleteAsync("/api/product/99999");
+        var response = await Client.DeleteAsync($"{_baseUrl}99999");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

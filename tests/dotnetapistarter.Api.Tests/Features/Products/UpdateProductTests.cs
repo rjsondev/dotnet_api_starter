@@ -9,6 +9,8 @@ namespace dotnetapistarter.Api.Tests.Features.Products;
 
 public class UpdateProductTests : IntegrationTestBase
 {
+    private string _baseUrl = "/api/v1/product/";
+
     [Fact]
     public async Task UpdateProduct_WithValidRequest_ReturnsOkAndPersistsChanges()
     {
@@ -40,7 +42,7 @@ public class UpdateProductTests : IntegrationTestBase
         };
 
         // Act
-        var response = await Client.PutAsJsonAsync($"/api/product/{productId}", request);
+        var response = await Client.PutAsJsonAsync($"{_baseUrl}{productId}", request);
 
         // Assert HTTP response
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -78,7 +80,7 @@ public class UpdateProductTests : IntegrationTestBase
             modifiedById = createdById
         };
 
-        var response = await Client.PutAsJsonAsync("/api/product/9999", request);
+        var response = await Client.PutAsJsonAsync($"{_baseUrl}9999", request);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -102,7 +104,7 @@ public class UpdateProductTests : IntegrationTestBase
             modifiedById = createdById
         };
 
-        var response = await Client.PutAsJsonAsync("/api/product/1", request);
+        var response = await Client.PutAsJsonAsync($"{_baseUrl}1", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

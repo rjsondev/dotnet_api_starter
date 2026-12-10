@@ -15,7 +15,7 @@ public class RedisCacheServiceTests
     private readonly Mock<IDatabase> _database;
     private readonly Mock<ILogger<RedisCacheService>> _logger;
 
-    private readonly RedisCacheService _sut;
+    private readonly RedisCacheService _redisCacheService;
 
     public RedisCacheServiceTests()
     {
@@ -30,7 +30,7 @@ public class RedisCacheServiceTests
                 It.IsAny<object>()))
             .Returns(_database.Object);
 
-        _sut = new RedisCacheService(_distributedCache.Object, _connectionMultiplexer.Object, _logger.Object);
+        _redisCacheService = new RedisCacheService(_distributedCache.Object, _connectionMultiplexer.Object, _logger.Object);
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public class RedisCacheServiceTests
             .ReturnsAsync(bytes);
 
         // Act
-        var result = await _sut.GetAsync<TestProduct>(key);
+        var result = await _redisCacheService.GetAsync<TestProduct>(key);
 
         // Assert
         Assert.True(result.IsAvailable);
@@ -73,7 +73,7 @@ public class RedisCacheServiceTests
             .ReturnsAsync((byte[]?)null);
 
         // Act
-        var result = await _sut.GetAsync<TestProduct>("missing:key");
+        var result = await _redisCacheService.GetAsync<TestProduct>("missing:key");
 
         // Assert
         Assert.True(result.IsAvailable);
@@ -91,7 +91,7 @@ public class RedisCacheServiceTests
             .ThrowsAsync(new RedisConnectionException(ConnectionFailureType.UnableToConnect, "Redis unavailable"));
 
         // Act
-        var result = await _sut.GetAsync<TestProduct>("products:all");
+        var result = await _redisCacheService.GetAsync<TestProduct>("products:all");
 
         // Assert
         Assert.False(result.IsAvailable);
@@ -112,7 +112,7 @@ public class RedisCacheServiceTests
 
         // Act & Assert
         await Assert.ThrowsAsync<JsonException>(
-            () => _sut.GetAsync<TestProduct>("products:all"));
+            () => _redisCacheService.GetAsync<TestProduct>("products:all"));
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class RedisCacheServiceTests
             .Returns(Task.CompletedTask);
 
         // Act
-        var result = await _sut.SetAsync("products:all", product, TimeSpan.FromMinutes(5));
+        var result = await _redisCacheService.SetAsync("products:all", product, TimeSpan.FromMinutes(5));
 
         // Assert
         Assert.True(result);
@@ -159,7 +159,7 @@ public class RedisCacheServiceTests
             .ThrowsAsync(new RedisTimeoutException("Redis timeout", CommandStatus.Unknown));
 
         // Act
-        var result = await _sut.SetAsync("products:all",
+        var result = await _redisCacheService.SetAsync("products:all",
             new TestProduct { Id = 1, Name = "Test" },
             TimeSpan.FromMinutes(5));
 
@@ -178,7 +178,7 @@ public class RedisCacheServiceTests
             .Returns(Task.CompletedTask);
 
         // Act
-        var result = await _sut.RemoveAsync("products:all");
+        var result = await _redisCacheService.RemoveAsync("products:all");
 
         // Assert
         Assert.True(result);
@@ -199,7 +199,7 @@ public class RedisCacheServiceTests
             .ThrowsAsync(new RedisConnectionException(ConnectionFailureType.UnableToConnect, "Redis unavailable"));
 
         // Act
-        var result = await _sut.RemoveAsync("products:all");
+        var result = await _redisCacheService.RemoveAsync("products:all");
 
         // Assert
         Assert.False(result);
@@ -214,7 +214,7 @@ public class RedisCacheServiceTests
             .ReturnsAsync(TimeSpan.FromMilliseconds(10));
 
         // Act
-        var result = await _sut.IsAvailableAsync();
+        var result = await _redisCacheService.IsAvailableAsync();
 
         // Assert
         Assert.True(result);
@@ -229,7 +229,7 @@ public class RedisCacheServiceTests
             .ThrowsAsync(new RedisConnectionException(ConnectionFailureType.UnableToConnect, "Redis unavailable"));
 
         // Act
-        var result = await _sut.IsAvailableAsync();
+        var result = await _redisCacheService.IsAvailableAsync();
 
         // Assert
         Assert.False(result);
@@ -246,7 +246,7 @@ public class RedisCacheServiceTests
             .ThrowsAsync(new RedisTimeoutException("Redis timeout", CommandStatus.Unknown));
 
         // Act
-        var result = await _sut.GetAsync<string>(key);
+        var result = await _redisCacheService.GetAsync<string>(key);
 
         // Assert
         Assert.False(result.IsAvailable);
@@ -268,7 +268,7 @@ public class RedisCacheServiceTests
             .ThrowsAsync(new RedisConnectionException(ConnectionFailureType.UnableToConnect, "Redis unavailable"));
 
         // Act
-        var result = await _sut.SetAsync(key, "test", TimeSpan.FromMinutes(5));
+        var result = await _redisCacheService.SetAsync(key, "test", TimeSpan.FromMinutes(5));
 
         // Assert
         Assert.False(result);
@@ -285,7 +285,7 @@ public class RedisCacheServiceTests
             .ThrowsAsync(new RedisTimeoutException("Redis timeout", CommandStatus.Unknown));
 
         // Act
-        var result = await _sut.RemoveAsync(key);
+        var result = await _redisCacheService.RemoveAsync(key);
 
         // Assert
         Assert.False(result);
@@ -300,7 +300,7 @@ public class RedisCacheServiceTests
             .ThrowsAsync(new RedisTimeoutException("Redis timeout", CommandStatus.Unknown));
 
         // Act
-        var result = await _sut.IsAvailableAsync();
+        var result = await _redisCacheService.IsAvailableAsync();
 
         // Assert
         Assert.False(result);
