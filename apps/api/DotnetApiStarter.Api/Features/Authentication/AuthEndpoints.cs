@@ -10,7 +10,7 @@ public static class AuthEndpoints
 {
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/auth").WithTags("Authentication").AllowAnonymous();
+        var group = app.MapGroup("/auth").WithTags("Authentication").AllowAnonymous();
 
         group.MapPost("/login", LoginAsync).RequireRateLimiting("LoginPolicy");
         group.MapPost("/register", RegisterAsync);

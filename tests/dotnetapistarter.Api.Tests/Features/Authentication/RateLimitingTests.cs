@@ -6,6 +6,8 @@ namespace dotnetapistarter.Api.Tests.Features.Authentication;
 
 public class RateLimitingTests : IntegrationTestBase
 {
+    private string _baseUrl = "/api/v1/auth/";
+
     [Fact]
     public async Task Login_WhenLimitExceeded_ReturnsTooManyRequests()
     {
@@ -21,7 +23,7 @@ public class RateLimitingTests : IntegrationTestBase
         // Act
         for (var i = 0; i < 6; i++)
         {
-            response = await Client.PostAsJsonAsync("/api/auth/login", request);
+            response = await Client.PostAsJsonAsync($"{_baseUrl}login", request);
         }
 
         // Assert

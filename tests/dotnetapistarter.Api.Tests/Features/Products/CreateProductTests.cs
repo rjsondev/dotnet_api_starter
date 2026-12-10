@@ -8,6 +8,8 @@ namespace dotnetapistarter.Api.Tests.Features.Products;
 
 public class CreateProductTests : IntegrationTestBase
 {
+    private string _baseUrl = "/api/v1/product/";
+
     [Fact]
     public async Task CreateProduct_WithValidRequest_ReturnsCreatedAndPersistsProduct()
     {
@@ -26,7 +28,7 @@ public class CreateProductTests : IntegrationTestBase
         };
 
         // Act
-        var response = await Client.PostAsJsonAsync("/api/product/", request);
+        var response = await Client.PostAsJsonAsync(_baseUrl, request);
 
         var responseBody = await response.Content.ReadAsStringAsync();
 
@@ -76,7 +78,7 @@ public class CreateProductTests : IntegrationTestBase
             createdById
         };
 
-        var response = await Client.PostAsJsonAsync("/api/product/", request);
+        var response = await Client.PostAsJsonAsync(_baseUrl, request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -97,7 +99,7 @@ public class CreateProductTests : IntegrationTestBase
             createdById
         };
 
-        var response = await Client.PostAsJsonAsync("/api/product/", request);
+        var response = await Client.PostAsJsonAsync(_baseUrl, request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -118,7 +120,7 @@ public class CreateProductTests : IntegrationTestBase
             createdById
         };
 
-        var response = await Client.PostAsJsonAsync("/api/product/", request);
+        var response = await Client.PostAsJsonAsync(_baseUrl, request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -150,13 +152,11 @@ public class CreateProductTests : IntegrationTestBase
             createdById
         };
 
-        var firstResponse = await Client.PostAsJsonAsync(
-            "/api/product/", firstRequest);
+        var firstResponse = await Client.PostAsJsonAsync(_baseUrl, firstRequest);
 
         Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
 
-        var secondResponse = await Client.PostAsJsonAsync(
-            "/api/product/", secondRequest);
+        var secondResponse = await Client.PostAsJsonAsync(_baseUrl, secondRequest);
 
         Assert.Equal(HttpStatusCode.Conflict, secondResponse.StatusCode);
     }

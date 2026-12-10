@@ -13,7 +13,7 @@ public static class ProductEndpoints
 {
     public static IEndpointRouteBuilder MapProductEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/product").WithTags("Products");
+        var group = app.MapGroup("/product").WithTags("Products");
 
         group.MapPost("/", CreateProduct);
         group.MapGet("/paged", GetProductsPaged);
@@ -21,7 +21,9 @@ public static class ProductEndpoints
         group.MapPut("/{id:int}", UpdateProduct);
         group.MapPatch("/{id:int}/status", SetProductStatus);
         group.MapDelete("/{id:int}", DeleteProduct);
-        group.MapGet("/auth", GetProductsAuthenticated).RequireAuthorization("RegularSales");   // multiple roles
+
+        // for multiple roles
+        group.MapGet("/auth", GetProductsAuthenticated).RequireAuthorization("RegularSales");
 
         // NOTES:
         //  .WithTags("Products") - used for Swagger documentation grouping

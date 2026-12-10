@@ -7,6 +7,8 @@ namespace dotnetapistarter.Api.Tests.Features.Authentication;
 
 public class LoginTests : IntegrationTestBase
 {
+    private string _baseUrl = "/api/v1/auth/";
+
     [Fact]
     public async Task Login_WithValidCredentials_ReturnsOkAndAccessToken()
     {
@@ -20,7 +22,7 @@ public class LoginTests : IntegrationTestBase
         };
 
         // Act
-        var response = await Client.PostAsJsonAsync("/api/auth/login", request);
+        var response = await Client.PostAsJsonAsync($"{_baseUrl}login", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -49,7 +51,7 @@ public class LoginTests : IntegrationTestBase
             password = "WrongPassword123!"
         };
 
-        var response = await Client.PostAsJsonAsync("/api/auth/login", request);
+        var response = await Client.PostAsJsonAsync($"{_baseUrl}login", request);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -63,7 +65,7 @@ public class LoginTests : IntegrationTestBase
             password = "UnauthorizedPassword123!"
         };
 
-        var response = await Client.PostAsJsonAsync("/api/auth/login", request);
+        var response = await Client.PostAsJsonAsync($"{_baseUrl}login", request);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }

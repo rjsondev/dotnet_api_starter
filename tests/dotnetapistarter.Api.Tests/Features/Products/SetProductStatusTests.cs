@@ -9,6 +9,8 @@ namespace dotnetapistarter.Api.Tests.Features.Products;
 
 public class SetProductStatusTests : IntegrationTestBase
 {
+    private string _baseUrl = "/api/v1/product/";
+
     [Fact]
     public async Task SetProductStatus_WithValidRequest_ReturnsOkAndUpdatesStatus()
     {
@@ -23,8 +25,7 @@ public class SetProductStatusTests : IntegrationTestBase
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-            var product = await dbContext.Product
-                .FirstAsync(x => x.Sku == "TEST-001");
+            var product = await dbContext.Product.FirstAsync(x => x.Sku == "TEST-001");
 
             productId = product.Id;
         }
@@ -37,8 +38,7 @@ public class SetProductStatusTests : IntegrationTestBase
         };
 
         // Act
-        var response = await Client.PatchAsJsonAsync(
-            $"/api/product/{productId}/status", request);
+        var response = await Client.PatchAsJsonAsync($"{_baseUrl}{productId}/status", request);
 
         // Assert HTTP response
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -66,7 +66,7 @@ public class SetProductStatusTests : IntegrationTestBase
             modifiedById = createdById
         };
 
-        var response = await Client.PatchAsJsonAsync("/api/product/9999/status", request);
+        var response = await Client.PatchAsJsonAsync($"{_baseUrl}9999/status", request);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -85,7 +85,7 @@ public class SetProductStatusTests : IntegrationTestBase
             modifiedById = createdById
         };
 
-        var response = await Client.PatchAsJsonAsync("/api/product/1/status", request);
+        var response = await Client.PatchAsJsonAsync($"{_baseUrl}1/status", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

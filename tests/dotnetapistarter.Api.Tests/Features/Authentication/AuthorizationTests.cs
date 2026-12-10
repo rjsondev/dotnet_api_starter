@@ -11,11 +11,13 @@ namespace dotnetapistarter.Api.Tests.Features.Authentication;
 
 public class AuthorizationTests : IntegrationTestBase
 {
+    private string _baseUrl = "/api/v1/product/";
+
     [Fact]
     public async Task GetProductsAuth_WithoutToken_ReturnsUnauthorized()
     {
         // Act
-        var response = await Client.GetAsync("/api/product/auth");
+        var response = await Client.GetAsync($"{_baseUrl}auth");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -56,7 +58,7 @@ public class AuthorizationTests : IntegrationTestBase
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token.AccessToken);
 
         // Act
-        var response = await Client.GetAsync("/api/product/auth");
+        var response = await Client.GetAsync($"{_baseUrl}auth");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -96,7 +98,7 @@ public class AuthorizationTests : IntegrationTestBase
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token.AccessToken);
 
         // Act
-        var response = await Client.GetAsync("/api/product/auth");
+        var response = await Client.GetAsync($"{_baseUrl}auth");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -129,7 +131,7 @@ public class AuthorizationTests : IntegrationTestBase
         Client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", token.AccessToken);
 
-        var response = await Client.GetAsync("/api/product/auth");
+        var response = await Client.GetAsync($"{_baseUrl}auth");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
