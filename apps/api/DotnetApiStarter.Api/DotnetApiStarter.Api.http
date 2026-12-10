@@ -2,7 +2,7 @@
 @token = paste_access_token
 
 ### Login User
-POST {{DotnetApiStarter.Api_HostAddress}}/api/auth/login
+POST {{DotnetApiStarter.Api_HostAddress}}/api/v1/auth/login
 Content-Type: application/json
 {
   "username": "user",
@@ -10,7 +10,7 @@ Content-Type: application/json
 }
 
 ### Register User
-POST {{DotnetApiStarter.Api_HostAddress}}/api/auth/register
+POST {{DotnetApiStarter.Api_HostAddress}}/api/v1/auth/register
 Content-Type: application/json
 {
   "username": "admin",
@@ -19,7 +19,7 @@ Content-Type: application/json
 }
 
 ### Create a New Product
-POST {{DotnetApiStarter.Api_HostAddress}}/api/product
+POST {{DotnetApiStarter.Api_HostAddress}}/api/v1/product
 Content-Type: application/json
 {
   "sku": "LAPTOP-001",
@@ -32,7 +32,7 @@ Content-Type: application/json
 }
 
 ### Create a New Product with Authorization
-POST {{DotnetApiStarter.Api_HostAddress}}/api/product
+POST {{DotnetApiStarter.Api_HostAddress}}/api/v1/product
 Content-Type: application/json
 Authorization: Bearer {{token}}
 {
@@ -46,17 +46,17 @@ Authorization: Bearer {{token}}
 }
 
 ### Get Products
-GET {{DotnetApiStarter.Api_HostAddress}}/api/product
+GET {{DotnetApiStarter.Api_HostAddress}}/api/v1/product
 
 ### Get Products Authenticated
-GET {{DotnetApiStarter.Api_HostAddress}}/api/product/auth
+GET {{DotnetApiStarter.Api_HostAddress}}/api/v1/product/auth
 Authorization: Bearer {{token}}
 
 ### Get Products by Page
-GET {{DotnetApiStarter.Api_HostAddress}}/api/product/paged?pageNumber=1&pageSize=20
+GET {{DotnetApiStarter.Api_HostAddress}}/api/v1/product/paged?pageNumber=1&pageSize=20
 
 ### Update a Product
-PUT {{DotnetApiStarter.Api_HostAddress}}/api/product/1
+PUT {{DotnetApiStarter.Api_HostAddress}}/api/v1/product/1
 Content-Type: application/json
 {
   "id": 1,
@@ -70,7 +70,7 @@ Content-Type: application/json
 }
 
 ### Change Product Status
-PATCH {{DotnetApiStarter.Api_HostAddress}}/api/product/1/status
+PATCH {{DotnetApiStarter.Api_HostAddress}}/api/v1/product/1/status
 Content-Type: application/json
 {
   "id": 1,
@@ -79,5 +79,5 @@ Content-Type: application/json
 }
 
 ### Delete a Product
-DELETE {{DotnetApiStarter.Api_HostAddress}}/api/product/1
+DELETE {{DotnetApiStarter.Api_HostAddress}}/api/v1/product/1
 
