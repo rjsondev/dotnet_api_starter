@@ -11,6 +11,8 @@ namespace dotnetapistarter.Api.Tests.Features.Authentication;
 
 public class RegisterTests : IntegrationTestBase
 {
+    private string _baseUrl = "/api/v1/auth/";
+
     [Fact]
     public async Task Register_WithValidData_ReturnsOk()
     {
@@ -24,7 +26,7 @@ public class RegisterTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PostAsJsonAsync("/api/auth/register", command);
+        var response = await Client.PostAsJsonAsync($"{_baseUrl}register", command);
 
         var result = await response.Content.ReadFromJsonAsync<ResponseResult<RegisterResult>>();
 
@@ -65,7 +67,7 @@ public class RegisterTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PostAsJsonAsync("/api/auth/register", command);
+        var response = await Client.PostAsJsonAsync($"{_baseUrl}register", command);
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
@@ -85,7 +87,7 @@ public class RegisterTests : IntegrationTestBase
         );
 
         // Act
-        var response = await Client.PostAsJsonAsync("/api/auth/register", command);
+        var response = await Client.PostAsJsonAsync($"{_baseUrl}register", command);
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
@@ -104,7 +106,7 @@ public class RegisterTests : IntegrationTestBase
         var command = new RegisterCommand(username, email, password);
 
         // Act
-        var response = await Client.PostAsJsonAsync("/api/auth/register", command);
+        var response = await Client.PostAsJsonAsync($"{_baseUrl}register", command);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
