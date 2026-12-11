@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/apps/" />
+  <Folder Name="/apps/api/">
+    <Project Path="apps/api/DotnetApiBackend.Api/DotnetApiBackend.Api.csproj" />
+  </Folder>
+  <Folder Name="/core/">
+    <Project Path="core/DotnetApiBackend.Application/DotnetApiBackend.Application.csproj" />
+    <Project Path="core/DotnetApiBackend.Domain/DotnetApiBackend.Domain.csproj" />
+    <Project Path="core/DotnetApiBackend.Infrastructure/DotnetApiBackend.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DotnetApiBackendApiTests/DotnetApiBackendApiTests.csproj" />
+    <Project Path="tests/DotnetApiBackendApplicationTests/DotnetApiBackendApplicationTests.csproj" />
+    <Project Path="tests/DotnetApiBackendDomainTests/DotnetApiBackendDomainTests.csproj" />
+    <Project Path="tests/DotnetApiBackendInfrastructureTests/DotnetApiBackendInfrastructureTests.csproj" />
+  </Folder>
+</Solution>
