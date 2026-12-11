@@ -1,5 +1,5 @@
 ---
-description: "Backend architecture and implementation rules for the DotnetApiStarter solution."
+description: "Backend architecture and implementation rules for the DotnetApiTemplate solution."
 applyTo: "**/*.cs"
 ---
 
@@ -9,7 +9,7 @@ Follow these instructions for implementation work in this repository.
 
 ## Project Overview
 
-- Solution: `DotnetApiStarter.slnx`
+- Solution: `DotnetApiTemplate.slnx`
 - Target: .NET 10, ASP.NET Core Minimal API
 - Architecture: clean architecture with feature slices and CQRS
 - Application framework: MediatR
@@ -34,30 +34,30 @@ Follow these instructions for implementation work in this repository.
 
 | Path | Responsibility |
 |---|---|
-| `apps/api/DotnetApiStarter.Api/` | Minimal API endpoints, middleware, DI composition, HTTP responses |
-| `apps/api/DotnetApiStarter.Api/Features/` | Feature endpoint groups |
-| `apps/api/DotnetApiStarter.Api/Extensions/AuthenticationExtensions.cs` | JWT authentication and authorization policies |
-| `apps/api/DotnetApiStarter.Api/Extensions/ApiVersioningExtensions.cs` | API versioning configuration and versioned route groups |
-| `apps/api/DotnetApiStarter.Api/Middleware/GlobalExceptionHandler.cs` | Central exception-to-HTTP mapping |
-| `core/DotnetApiStarter.Application/` | MediatR requests, handlers, validators, abstractions |
-| `core/DotnetApiStarter.Application/Features/` | Authentication and product feature slices |
-| `core/DotnetApiStarter.Application/Common/` | Behaviors, exceptions, interfaces, caching, authentication contracts |
-| `core/DotnetApiStarter.Domain/` | Domain entities and shared domain abstractions |
-| `core/DotnetApiStarter.Domain/Entities/` | `Category`, `Product`, `Role`, `User`, and `UserRole` |
-| `core/DotnetApiStarter.Infrastructure/` | EF Core, Redis, JWT, BCrypt, migrations |
-| `core/DotnetApiStarter.Infrastructure/Persistence/` | `AppDbContext` and entity configurations |
-| `core/DotnetApiStarter.Infrastructure/Migrations/` | EF Core migrations and model snapshot |
-| `tests/dotnetapistarter.Api.Tests/` | API integration tests |
-| `tests/dotnetapistarter.Application.Tests/` | Application handler and validator tests |
-| `tests/dotnetapistarter.Domain.Tests/` | Domain entity tests |
-| `tests/dotnetapistarter.Infrastructure.Tests/` | Infrastructure, persistence, cache, JWT, and BCrypt tests |
+| `apps/api/DotnetApiTemplate.Api/` | Minimal API endpoints, middleware, DI composition, HTTP responses |
+| `apps/api/DotnetApiTemplate.Api/Features/` | Feature endpoint groups |
+| `apps/api/DotnetApiTemplate.Api/Extensions/AuthenticationExtensions.cs` | JWT authentication and authorization policies |
+| `apps/api/DotnetApiTemplate.Api/Extensions/ApiVersioningExtensions.cs` | API versioning configuration and versioned route groups |
+| `apps/api/DotnetApiTemplate.Api/Middleware/GlobalExceptionHandler.cs` | Central exception-to-HTTP mapping |
+| `core/DotnetApiTemplate.Application/` | MediatR requests, handlers, validators, abstractions |
+| `core/DotnetApiTemplate.Application/Features/` | Authentication and product feature slices |
+| `core/DotnetApiTemplate.Application/Common/` | Behaviors, exceptions, interfaces, caching, authentication contracts |
+| `core/DotnetApiTemplate.Domain/` | Domain entities and shared domain abstractions |
+| `core/DotnetApiTemplate.Domain/Entities/` | `Category`, `Product`, `Role`, `User`, and `UserRole` |
+| `core/DotnetApiTemplate.Infrastructure/` | EF Core, Redis, JWT, BCrypt, migrations |
+| `core/DotnetApiTemplate.Infrastructure/Persistence/` | `AppDbContext` and entity configurations |
+| `core/DotnetApiTemplate.Infrastructure/Migrations/` | EF Core migrations and model snapshot |
+| `tests/DotnetApiTemplate.ApiTests/` | API integration tests |
+| `tests/DotnetApiTemplate.ApplicationTests/` | Application handler and validator tests |
+| `tests/DotnetApiTemplate.DomainTests/` | Domain entity tests |
+| `tests/DotnetApiTemplate.InfrastructureTests/` | Infrastructure, persistence, cache, JWT, and BCrypt tests |
 
 ## Dependency Rules
 
-- `DotnetApiStarter.Api` may depend on Application and Infrastructure.
-- `DotnetApiStarter.Application` depends on Domain and application abstractions.
-- `DotnetApiStarter.Domain` must not depend on API, Application, or Infrastructure.
-- `DotnetApiStarter.Infrastructure` implements interfaces declared in Application.
+- `DotnetApiTemplate.Api` may depend on Application and Infrastructure.
+- `DotnetApiTemplate.Application` depends on Domain and application abstractions.
+- `DotnetApiTemplate.Domain` must not depend on API, Application, or Infrastructure.
+- `DotnetApiTemplate.Infrastructure` implements interfaces declared in Application.
 - Do not reference EF Core or external providers from Domain.
 - Do not call the database, JWT, Redis, or password-hashing implementation directly from API endpoints.
 - Do not add service-locator patterns or bypass MediatR from feature endpoints.
@@ -67,7 +67,7 @@ Follow these instructions for implementation work in this repository.
 - Use `ISender.Send(...)` for endpoint-to-Application communication.
 - Use MediatR command/request and handler pairs for commands and queries.
 - Use `IRequestHandler<TRequest, TResult>` for handlers.
-- Register validators and MediatR handlers in `DotnetApiStarter.Infrastructure.DependencyInjection.AddApplication(...)`.
+- Register validators and MediatR handlers in `DotnetApiTemplate.Infrastructure.DependencyInjection.AddApplication(...)`.
 - Validation uses `ValidationBehavior<TRequest,TResponse>` before handler execution.
 - Use FluentValidation validators alongside their requests.
 - Wrap API success and failure payloads with `ResponseResult<T>`.
@@ -103,20 +103,20 @@ Follow these instructions for implementation work in this repository.
 
 - Use `AppDbContext` for EF Core persistence.
 - Define entity mappings in
-  `core/DotnetApiStarter.Infrastructure/Persistence/Configurations/` using Fluent API.
+  `core/DotnetApiTemplate.Infrastructure/Persistence/Configurations/` using Fluent API.
 - Use `IApplicationDbContext` in Application handlers.
 - Register `AppDbContext` as `IApplicationDbContext` in Infrastructure.
 - Use SQL Server for production and `DbContextOptions<AppDbContext>` for test/provider overrides.
 - Use `AsNoTracking()` for read-only queries.
 - Use the async EF Core APIs for queries and `SaveChangesAsync`.
-- Add migrations under `core/DotnetApiStarter.Infrastructure/Migrations/` for schema changes.
+- Add migrations under `core/DotnetApiTemplate.Infrastructure/Migrations/` for schema changes.
 - Update `AppDbContextModelSnapshot.cs` through EF Core migration tooling.
 - Paginate product reads with `GetProductsPagedQuery`; retain the 100-item maximum page-size limit.
 - Keep many-to-many `UserRole` mappings in the dedicated EF Core configuration.
 
 ## API Conventions
 
-- Add new endpoint groups under `apps/api/DotnetApiStarter.Api/Features/<Feature>/`.
+- Add new endpoint groups under `apps/api/DotnetApiTemplate.Api/Features/<Feature>/`.
 - Register feature route mapping in `Program.cs`.
 - Use `/api/v{version:apiVersion}/<feature>` URL-segment routes for public endpoints.
 - Use `/api/v1/auth/...` and `/api/v1/product/...` for v1 route examples.
@@ -137,10 +137,10 @@ Follow these instructions for implementation work in this repository.
 ## Testing Conventions
 
 - Add tests to the matching project:
-  - API behavior: `dotnetapistarter.Api.Tests`
-  - handlers/validators: `dotnetapistarter.Application.Tests`
-  - domain entities: `dotnetapistarter.Domain.Tests`
-  - infrastructure implementations: `dotnetapistarter.Infrastructure.Tests`
+  - API behavior: `DotnetApiTemplate.ApiTests`
+  - handlers/validators: `DotnetApiTemplate.ApplicationTests`
+  - domain entities: `DotnetApiTemplate.DomainTests`
+  - infrastructure implementations: `DotnetApiTemplate.InfrastructureTests`
 - Use xUnit `[Fact]` and `[Theory]` tests.
 - Use Moq for application and infrastructure dependency mocks.
 - Use EF Core InMemory for isolated Application handler tests.
