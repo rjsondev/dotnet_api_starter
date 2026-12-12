@@ -83,6 +83,9 @@ Follow these instructions for implementation work in this repository.
 - On successful product mutations, invalidate `products:all`.
 - Cache failures must not prevent database reads or writes.
 - Use the existing cache status values `Working` and `Unavailable` where that pattern is used.
+- With `Cache:Enabled` omitted or `true`, register Redis cache services, `RedisCacheService`, and a singleton `IConnectionMultiplexer`; set `AbortOnConnectFail = false`.
+- When `Cache:Enabled` is `false`, register `DisabledCacheService` as `ICacheService` and omit Redis registrations.
+- `DisabledCacheService` must return unavailable cache results and `false` for set, remove, and availability operations.
 
 ## Coding Conventions
 

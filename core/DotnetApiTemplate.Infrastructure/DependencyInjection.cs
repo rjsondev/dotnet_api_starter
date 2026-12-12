@@ -23,25 +23,37 @@ public static class DependencyInjection
             options.UseSqlServer(connectionString);
         });
 
-        // # Register the Redis cache service using StackExchange.Redis
-        services.AddStackExchangeRedisCache(options => { options.Configuration = configuration.GetConnectionString("Redis"); options.InstanceName = "DotnetApiTemplate:"; });
-        services.AddScoped<ICacheService, RedisCacheService>();
-        services.AddSingleton<IConnectionMultiplexer>(_ =>
+        // # Register Redis cache services only when caching is enabled
+        var cacheEnabled = configuration.GetValue("Cache:Enabled", true);
+        if (cacheEnabled)
         {
-            // # Retrieve the Redis connection string from configuration
-            var connectionString = configuration.GetConnectionString("Redis")
-                ?? throw new InvalidOperationException("Redis connection string is missing.");
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = configuration.GetConnectionString("Redis");
+                options.InstanceName = "DotnetApiTemplate:";
+            });
+            services.AddScoped<ICacheService, RedisCacheService>();
+            services.AddSingleton<IConnectionMultiplexer>(_ =>
+            {
+                // # Retrieve the Redis connection string from configuration
+                var connectionString = configuration.GetConnectionString("Redis")
+                    ?? throw new InvalidOperationException("Redis connection string is missing.");
 
-            // # Parse the string and force abortConnect to false
-            var options = ConfigurationOptions.Parse(connectionString);
-            options.AbortOnConnectFail = false;
-            options.ConnectTimeout = 2000;
-            options.SyncTimeout = 1000;         // Cut data operation wait to 1 second
-            options.ConnectRetry = 1;           // Only retry twice before failing
+                // # Parse the string and force abortConnect to false
+                var options = ConfigurationOptions.Parse(connectionString);
+                options.AbortOnConnectFail = false;
+                options.ConnectTimeout = 2000;
+                options.SyncTimeout = 1000; // Cut data operation wait to 1 second
+                options.ConnectRetry = 1;   // Only retry twice before failing
 
-            // # Connect and return the shared singleton instance
-            return ConnectionMultiplexer.Connect(options);
-        });
+                // # Connect and return the shared singleton instance
+                return ConnectionMultiplexer.Connect(options);
+            });
+        }
+        else
+        {
+            services.AddSingleton<ICacheService, DisabledCacheService>();
+        }
 
         // # Register the IApplicationDbContext interface with the AppDbContext implementation
         services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<AppDbContext>());
